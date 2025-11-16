@@ -8,9 +8,9 @@ import { Duration } from 'luxon';
  * @returns {string}
  */
 export function formatSeconds(seconds) {
-	return Duration.fromObject({ seconds })
-		.shiftTo('months', 'days', 'hours', 'minutes', 'seconds')
-		.toHuman({ listStyle: 'long', unitDisplay: 'long' });
+  return Duration.fromObject({ seconds })
+    .shiftTo('months', 'days', 'hours', 'minutes', 'seconds')
+    .toHuman({ listStyle: 'long', unitDisplay: 'long' });
 }
 
 /**
@@ -18,12 +18,12 @@ export function formatSeconds(seconds) {
  * @param {Date} date
  */
 export function formatDateTime(date) {
-	return date.toLocaleTimeString('en-US', {
-		hour: 'numeric',
-		minute: '2-digit',
-		second: '2-digit',
-		hour12: true
-	});
+  return date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
 }
 
 /**
@@ -35,58 +35,58 @@ export function formatDateTime(date) {
  * @returns {Object|null} Returns {status, eta, scheduledTime} or null if departed
  */
 export function formatArrivalStatus(predictedTime, scheduledTime) {
-	const now = new Date();
+  const now = new Date();
 
-	const predicted = new Date(predictedTime);
-	const scheduled = new Date(scheduledTime);
+  const predicted = new Date(predictedTime);
+  const scheduled = new Date(scheduledTime);
 
-	const predictedDiff = Math.floor((predicted - now) / 60000);
-	const scheduledDiff = Math.floor((scheduled - now) / 60000);
+  const predictedDiff = Math.floor((predicted - now) / 60000);
+  const scheduledDiff = Math.floor((scheduled - now) / 60000);
 
-	// No predicted time, use scheduled time
-	if (predictedTime === 0) {
-		if (scheduledDiff < 10) {
-			return {
-				status: 'Arriving',
-				eta: scheduledDiff,
-				scheduledTime: formatTime(scheduledTime)
-			};
-		} else {
-			return {
-				status: 'Scheduled',
-				eta: null,
-				scheduledTime: formatTime(scheduledTime)
-			};
-		}
-	}
+  // No predicted time, use scheduled time
+  if (predictedTime === 0) {
+    if (scheduledDiff < 10) {
+      return {
+        status: 'Arriving',
+        eta: scheduledDiff,
+        scheduledTime: formatTime(scheduledTime)
+      };
+    } else {
+      return {
+        status: 'Scheduled',
+        eta: null,
+        scheduledTime: formatTime(scheduledTime)
+      };
+    }
+  }
 
-	// Bus left more than 2 minutes ago
-	if (predictedDiff < -2) {
-		return null;
-	}
+  // Bus left more than 2 minutes ago
+  if (predictedDiff < -2) {
+    return null;
+  }
 
-	if (predictedDiff <= 0) {
-		// Within 2 minutes
-		return {
-			status: 'Departing',
-			eta: null,
-			scheduledTime: formatTime(predictedTime)
-		};
-	} else if (predictedDiff < 10) {
-		// Within 10 minutes
-		return {
-			status: 'Arriving',
-			eta: predictedDiff,
-			scheduledTime: formatTime(predictedTime)
-		};
-	} else {
-		// More than 10 minutes away
-		return {
-			status: 'Scheduled',
-			eta: null,
-			scheduledTime: formatTime(predictedTime)
-		};
-	}
+  if (predictedDiff <= 0) {
+    // Within 2 minutes
+    return {
+      status: 'Departing',
+      eta: null,
+      scheduledTime: formatTime(predictedTime)
+    };
+  } else if (predictedDiff < 10) {
+    // Within 10 minutes
+    return {
+      status: 'Arriving',
+      eta: predictedDiff,
+      scheduledTime: formatTime(predictedTime)
+    };
+  } else {
+    // More than 10 minutes away
+    return {
+      status: 'Scheduled',
+      eta: null,
+      scheduledTime: formatTime(predictedTime)
+    };
+  }
 }
 
 /**
@@ -98,36 +98,36 @@ export function formatArrivalStatus(predictedTime, scheduledTime) {
  * @returns {Object} {status: string|null, tag: string|null}
  */
 export function formatRouteStatus(predictedTime, scheduledTime) {
-	if (typeof predictedTime === 'undefined' || predictedTime === null || predictedTime === 0) {
-		return {
-			status: null,
-			tag: ''
-		};
-	}
+  if (typeof predictedTime === 'undefined' || predictedTime === null || predictedTime === 0) {
+    return {
+      status: null,
+      tag: ''
+    };
+  }
 
-	const predicted = new Date(predictedTime);
-	const scheduled = new Date(scheduledTime);
+  const predicted = new Date(predictedTime);
+  const scheduled = new Date(scheduledTime);
 
-	const diff = Math.floor((predicted - scheduled) / 60000);
+  const diff = Math.floor((predicted - scheduled) / 60000);
 
-	if (diff < -1) {
-		return {
-			status: 'early',
-			tag: `${t.departure_statusEarly({ num: Math.abs(diff) })}`
-		};
-	}
+  if (diff < -1) {
+    return {
+      status: 'early',
+      tag: `${t.departure_statusEarly({ num: Math.abs(diff) })}`
+    };
+  }
 
-	if (diff > 1) {
-		return {
-			status: 'late',
-			tag: `${t.departure_statusLate({ num: Math.abs(diff) })}`
-		};
-	}
+  if (diff > 1) {
+    return {
+      status: 'late',
+      tag: `${t.departure_statusLate({ num: Math.abs(diff) })}`
+    };
+  }
 
-	return {
-		status: 'on-time',
-		tag: null
-	};
+  return {
+    status: 'on-time',
+    tag: null
+  };
 }
 
 /**
@@ -139,27 +139,27 @@ export function formatRouteStatus(predictedTime, scheduledTime) {
  * @returns {Object} {borderColor: string}
  */
 export function formatBorderColor(defaultStatus, routeStatus) {
-	if (defaultStatus === 'Departing') {
-		return {
-			borderColor: 'border-brand-gray'
-		};
-	}
+  if (defaultStatus === 'Departing') {
+    return {
+      borderColor: 'border-brand-gray'
+    };
+  }
 
-	if (routeStatus === 'early') {
-		return {
-			borderColor: 'border-brand-red'
-		};
-	}
+  if (routeStatus === 'early') {
+    return {
+      borderColor: 'border-brand-red'
+    };
+  }
 
-	if (routeStatus === 'late') {
-		return {
-			borderColor: 'border-brand-blue'
-		};
-	}
+  if (routeStatus === 'late') {
+    return {
+      borderColor: 'border-brand-blue'
+    };
+  }
 
-	return {
-		borderColor: 'border-brand-lightgray'
-	};
+  return {
+    borderColor: 'border-brand-lightgray'
+  };
 }
 
 /**
@@ -171,27 +171,27 @@ export function formatBorderColor(defaultStatus, routeStatus) {
  * @returns {Object} {shadowColor: string}
  */
 export function formatShadowColor(defaultStatus, routeStatus) {
-	if (defaultStatus === 'Departing') {
-		return {
-			shadowColor: 'var(--shadow-gray)'
-		};
-	}
+  if (defaultStatus === 'Departing') {
+    return {
+      shadowColor: 'var(--shadow-gray)'
+    };
+  }
 
-	if (routeStatus === 'early') {
-		return {
-			shadowColor: 'var(--shadow-red)'
-		};
-	}
+  if (routeStatus === 'early') {
+    return {
+      shadowColor: 'var(--shadow-red)'
+    };
+  }
 
-	if (routeStatus === 'late') {
-		return {
-			shadowColor: 'var(--shadow-blue)'
-		};
-	}
+  if (routeStatus === 'late') {
+    return {
+      shadowColor: 'var(--shadow-blue)'
+    };
+  }
 
-	return {
-		shadowColor: 'var(--shadow-gray)'
-	};
+  return {
+    shadowColor: 'var(--shadow-gray)'
+  };
 }
 
 /**
@@ -203,27 +203,27 @@ export function formatShadowColor(defaultStatus, routeStatus) {
  * @returns {Object} {textColor: string}
  */
 export function formatTextColor(defaultStatus, routeStatus) {
-	if (defaultStatus === 'Departing') {
-		return {
-			textColor: ''
-		};
-	}
+  if (defaultStatus === 'Departing') {
+    return {
+      textColor: ''
+    };
+  }
 
-	if (routeStatus === 'early') {
-		return {
-			textColor: 'text-brand-red'
-		};
-	}
+  if (routeStatus === 'early') {
+    return {
+      textColor: 'text-brand-red'
+    };
+  }
 
-	if (routeStatus === 'late') {
-		return {
-			textColor: 'text-brand-blue'
-		};
-	}
+  if (routeStatus === 'late') {
+    return {
+      textColor: 'text-brand-blue'
+    };
+  }
 
-	return {
-		textColor: 'text-brand-gray'
-	};
+  return {
+    textColor: 'text-brand-gray'
+  };
 }
 
 /**
@@ -231,12 +231,12 @@ export function formatTextColor(defaultStatus, routeStatus) {
  * @param {Date} time
  */
 export function formatTime(time) {
-	const date = new Date(time);
-	return date.toLocaleTimeString('en-US', {
-		hour: 'numeric',
-		minute: '2-digit',
-		hour12: true
-	});
+  const date = new Date(time);
+  return date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  });
 }
 
 /**
@@ -244,11 +244,11 @@ export function formatTime(time) {
  * @param {Date} date
  */
 export function formatDate(date) {
-	return date.toLocaleDateString(`${getLocale()}`, {
-		weekday: 'long',
-		month: 'long',
-		day: 'numeric'
-	});
+  return date.toLocaleDateString(`${getLocale()}`, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  });
 }
 
 /**
@@ -256,12 +256,12 @@ export function formatDate(date) {
  * @param {Date} date
  */
 export function formatCurrentTime(date) {
-	return date.toLocaleTimeString('en-US', {
-		hour: '2-digit',
-		minute: '2-digit',
-		second: '2-digit',
-		hour12: true
-	});
+  return date.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
 }
 
 /**
@@ -273,7 +273,7 @@ export function formatCurrentTime(date) {
  * @returns {string} - A unique ID in the format "tripID-stopID-randomNumber"
  */
 export function generateRandomID(tripID, stopID) {
-	return `${tripID ?? '0'}-${stopID ?? '0'}-${Math.floor(Math.random() * 10000)}`;
+  return `${tripID ?? '0'}-${stopID ?? '0'}-${Math.floor(Math.random() * 10000)}`;
 }
 
 /**
@@ -284,20 +284,22 @@ export function generateRandomID(tripID, stopID) {
  * @returns {Array} - Sorted array of valid departures in chronological order
  */
 export function sortEarliestDepartures(departures) {
-	const validDepartures = departures.filter((dep) => {
-		const time = dep.predictedDepartureTime ?? dep.scheduledDepartureTime;
+  const validDepartures = departures.filter((dep) => {
+    let time = dep.scheduledDepartureTime;
+    if (dep.predictedDepartureTime && dep.predictedDepartureTime > 0) {
+      dep.predictedDepartureTime;
+    }
+    return time && time > 0;
+  });
 
-		return time && time > 0;
-	});
+  const sortedDepartures = validDepartures.sort((x, y) => {
+    const timeX = x.predictedDepartureTime ?? x.scheduledDepartureTime;
+    const timeY = y.predictedDepartureTime ?? y.scheduledDepartureTime;
 
-	const sortedDepartures = validDepartures.sort((x, y) => {
-		const timeX = x.predictedDepartureTime ?? x.scheduledDepartureTime;
-		const timeY = y.predictedDepartureTime ?? y.scheduledDepartureTime;
+    return timeX - timeY;
+  });
 
-		return timeX - timeY;
-	});
-
-	return sortedDepartures;
+  return sortedDepartures;
 }
 
 /**
@@ -307,12 +309,12 @@ export function sortEarliestDepartures(departures) {
  * @returns {string} - A formatted date string like "Mon, Jul 21, 2025"
  */
 export function formatTimestamp(timestamp) {
-	return new Date(timestamp).toLocaleString(`${getLocale()}`, {
-		weekday: 'short',
-		year: 'numeric',
-		month: 'short',
-		day: 'numeric'
-	});
+  return new Date(timestamp).toLocaleString(`${getLocale()}`, {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
 }
 
 /**
@@ -322,14 +324,14 @@ export function formatTimestamp(timestamp) {
  * @returns {Array} - Deduplicated departures
  */
 export function removeDuplicates(departures) {
-	const seen = new Set();
+  const seen = new Set();
 
-	return departures.filter((dep) => {
-		const key = `${dep.tripId}_${dep.scheduledDepartureTime}`;
-		if (seen.has(key)) return false;
-		seen.add(key);
-		return true;
-	});
+  return departures.filter((dep) => {
+    const key = `${dep.tripId}_${dep.scheduledDepartureTime}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /**
@@ -342,20 +344,20 @@ export function removeDuplicates(departures) {
  * @throws {Error}             - If the fetch request fails or returns a non-OK status.
  */
 export async function translate(text, targetLang) {
-	const params = new URLSearchParams({
-		client: 'gtx',
-		sl: 'auto',
-		tl: targetLang,
-		dt: 't',
-		q: text
-	});
+  const params = new URLSearchParams({
+    client: 'gtx',
+    sl: 'auto',
+    tl: targetLang,
+    dt: 't',
+    q: text
+  });
 
-	const res = await fetch(`https://translate.googleapis.com/translate_a/single?${params}`);
+  const res = await fetch(`https://translate.googleapis.com/translate_a/single?${params}`);
 
-	if (!res.ok) {
-		throw new Error('Google-translate proxy failed');
-	}
+  if (!res.ok) {
+    throw new Error('Google-translate proxy failed');
+  }
 
-	const body = await res.json();
-	return body[0].map((chunk) => chunk[0]).join('');
+  const body = await res.json();
+  return body[0].map((chunk) => chunk[0]).join('');
 }
